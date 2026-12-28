@@ -536,6 +536,57 @@ th {
   }
 }
 
+.pc-featured-section {
+  margin-top: 4rem;
+}
+
+.pc-featured-section h2 {
+  margin: 0.5rem 0 0;
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+}
+
+.pc-featured-card {
+  overflow: hidden;
+}
+
+.pc-featured-image {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  display: block;
+  object-fit: cover;
+}
+
+.pc-featured-body {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1.2rem;
+}
+
+.pc-featured-body h3 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.pc-featured-body p {
+  min-height: 3.5rem;
+  margin: 0;
+  color: var(--pc-muted);
+  line-height: 1.5;
+}
+
+.pc-featured-body .pc-button {
+  justify-self: start;
+}
+
+.pc-launch-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  color: var(--pc-muted);
+  font-size: 0.85rem;
+}
+
 @media (max-width: 900px) {
   .pc-nav {
     flex-wrap: wrap;

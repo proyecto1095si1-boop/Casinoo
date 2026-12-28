@@ -4,6 +4,7 @@ import type {
   CatalogGame,
   CreditBalance,
   HistoryResponse,
+  ProviderLaunch,
   PublicUser,
   SettledRound
 } from '@premium/shared-types';
@@ -84,7 +85,7 @@ export class ApiClient {
     });
   }
 
-  launch(gameId: string): Promise<unknown> {
+  launch(gameId: string): Promise<ProviderLaunch> {
     return this.request(`/providers/simulated/launch/${gameId}`, { method: 'POST' });
   }
 

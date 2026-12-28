@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiClientError } from '@premium/api-client';
 import { Badge, Button, Card, Spinner, TextInput } from '@premium/design-system';
 import { createIdempotencyKey, formatCredits, getErrorMessage } from '@premium/player-experience';
-import type { CatalogGame, SettledRound } from '@premium/shared-types';
+import type { CatalogGame, ProviderLaunch, SettledRound } from '@premium/shared-types';
 import { api } from '../api';
 import { useAuth } from '../auth';
 
@@ -12,13 +12,16 @@ export function GamePage() {
   const { user, refreshBalance } = useAuth();
   const navigate = useNavigate();
   const [game, setGame] = useState<CatalogGame | null>(null);
+  const [launch, setLaunch] = useState<ProviderLaunch | null>(null);
   const [betAmount, setBetAmount] = useState(100);
   const [prediction, setPrediction] = useState(1);
   const [idempotencyKey, setIdempotencyKey] = useState(createIdempotencyKey);
   const [result, setResult] = useState<SettledRound | null>(null);
   const [loading, setLoading] = useState(true);
+  const [launchLoading, setLaunchLoading] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const userId = user?.id;
 
   useEffect(() => {
     let active = true;
@@ -27,7 +30,7 @@ export function GamePage() {
         if (!active) return;
         const selected = games.find((item) => item.id === gameId);
         if (!selected) {
-          setError('Game not found');
+          setError('Juego no encontrado');
         } else {
           setGame(selected);
         }
@@ -42,6 +45,29 @@ export function GamePage() {
       active = false;
     };
   }, [gameId]);
+
+  useEffect(() => {
+    if (!game || !userId) {
+      setLaunch(null);
+      return;
+    }
+    let active = true;
+    setLaunchLoading(true);
+    setError(null);
+    api.launch(game.id)
+      .then((session) => {
+        if (active) setLaunch(session);
+      })
+      .catch((reason: unknown) => {
+        if (active) setError(getErrorMessage(reason));
+      })
+      .finally(() => {
+        if (active) setLaunchLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [game, userId]);
 
   const play = async () => {
     if (!game) return;
@@ -71,7 +97,7 @@ export function GamePage() {
     return <div className="pc-state"><Spinner label="Cargando juego" /><p>Cargando juego...</p></div>;
   }
   if (!game) {
-    return <Card className="pc-state pc-error"><h1>Juego no disponible</h1><p>{error ?? 'Game not found'}</p><Link to="/lobby"><Button variant="secondary">Volver al lobby</Button></Link></Card>;
+    return <Card className="pc-state pc-error"><h1>Juego no disponible</h1><p>{error ?? 'Juego no encontrado'}</p><Link to="/lobby"><Button variant="secondary">Volver al lobby</Button></Link></Card>;
   }
 
   return (
@@ -86,6 +112,13 @@ export function GamePage() {
           <span className="pc-eyebrow">Juego de demostración</span>
           <h1>{game.name}</h1>
           <p>{game.description}</p>
+          {launchLoading ? <div className="pc-launch-status"><Spinner label="Iniciando sesión" /><span>Iniciando sesión simulada...</span></div> : null}
+          {launch ? (
+            <div className="pc-launch-status">
+              <Badge tone="success">Sesión simulada activa</Badge>
+              <span>Expira: {new Date(launch.expiresAt).toLocaleTimeString('es-ES')}</span>
+            </div>
+          ) : null}
           {game.id === 'midnight-dice' ? (
             <TextInput
               label="Elige un dado del 1 al 6"
@@ -105,7 +138,7 @@ export function GamePage() {
             value={betAmount}
             onChange={(event) => setBetAmount(Number(event.target.value))}
           />
-          <Button onClick={play} disabled={playing || !user}>
+          <Button onClick={play} disabled={playing || !user || launchLoading}>
             {playing ? <Spinner label="Jugando" /> : user ? 'Jugar' : 'Inicia sesión para jugar'}
           </Button>
           {error ? <p className="pc-error-text" role="alert">{error}</p> : null}
