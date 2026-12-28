@@ -15,8 +15,22 @@
     "extensions/player-experience"
   ],
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
-    "test": "npm test --workspaces --if-present"
+    "build:packages": "npm run build --workspace @premium/shared-types && npm run build --workspace @premium/game-catalog && npm run build --workspace @premium/provider-adapters && npm run build --workspace @premium/virtual-credits && npm run build --workspace @premium/api-client && npm run build --workspace @premium/design-system && npm run build --workspace @premium/player-experience",
+    "build:api": "npm run build --workspace @premium/api",
+    "build:web": "npm run build --workspace @premium/web",
+    "build:admin": "npm run build --workspace @premium/admin",
+    "build": "npm run build:packages && npm run build:api && npm run build:web && npm run build:admin",
+    "test": "npm test --workspaces --if-present",
+    "test:integration": "npm run test:integration --workspace @premium/api",
+    "dev:api": "PORT=3001 npm run start:dev --workspace @premium/api",
+    "dev:web": "npm run dev --workspace @premium/web",
+    "dev:admin": "npm run dev --workspace @premium/admin",
+    "db:migrate": "node infrastructure/database/migrate.mjs",
+    "db:seed:admin": "node infrastructure/database/seed-admin.mjs"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "~5.7.2"
   },
   "engines": {
     "node": ">=22 <23"

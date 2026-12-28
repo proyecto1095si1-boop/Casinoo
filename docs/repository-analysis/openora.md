@@ -34,7 +34,7 @@ Análisis estático del commit `99336a2` de la rama `dev`.
 ## Seguridad y mantenimiento
 
 - Estado alpha pre-1.0; el README desaconseja producción sin revisión propia.
-- Requiere revisión específica de money, compliance, audit y servicios sealed.
+- Requiere revisión específica de dinero, cumplimiento, auditoría y servicios sellados.
 - Telemetría anónima configurable.
 - Actividad reciente verificada en diciembre de 2026.
 

@@ -38,7 +38,7 @@ Análisis estático del commit `ccdb1b2` de la rama `main`.
 
 - El frontend demo devuelve un balance constante; no debe usarse como libro mayor real.
 - Las credenciales de seed son solo para uso local.
-- El compose expone ports de RabbitMQ en todas las interfaces; debe limitarse a loopback o red controlada.
+- El compose expone puertos de RabbitMQ en todas las interfaces; debe limitarse a loopback o a una red controlada.
 - La wallet externa usa importes numéricos; una adaptación a créditos debe usar importes enteros y transacciones atómicas.
 - Actividad reciente verificada en septiembre de 2026.
 

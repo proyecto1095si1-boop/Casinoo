@@ -1,0 +1,20 @@
+{
+  "name": "@premium/provider-adapters",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsx --test src/index.test.ts"
+  },
+  "dependencies": {
+    "@premium/shared-types": "*"
+  },
+  "devDependencies": {
+    "@premium/game-catalog": "*",
+    "tsx": "^4.19.2",
+    "typescript": "~5.7.2"
+  }
+}
