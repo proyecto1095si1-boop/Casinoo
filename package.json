@@ -1,0 +1,24 @@
+{
+  "name": "premium-casino",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "apps/admin",
+    "packages/design-system",
+    "packages/shared-types",
+    "packages/api-client",
+    "extensions/virtual-credits",
+    "extensions/game-catalog",
+    "extensions/provider-adapters",
+    "extensions/player-experience"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm test --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=22 <23"
+  }
+}
