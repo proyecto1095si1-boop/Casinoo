@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Premium Casino",
+    "slug": "premium-casino",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0c0c0f",
+    "android": {
+      "package": "com.premiumcasino.app"
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}
