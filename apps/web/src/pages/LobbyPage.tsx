@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Button, Card, Spinner } from '@premium/design-system';
 import type { CatalogGame } from '@premium/shared-types';
 import { getErrorMessage } from '@premium/player-experience';
@@ -7,18 +7,38 @@ import { api } from '../api';
 import { useAuth } from '../auth';
 import { GameCard } from '../components/GameCard';
 
-export function LobbyPage() {
-  const { user } = useAuth();
+interface LobbyPageProps {
+  initialCategory?: 'all' | 'slots' | 'instant';
+  favoritesOnly?: boolean;
+  title?: string;
+  eyebrow?: string;
+}
+
+export function LobbyPage({
+  initialCategory = 'all',
+  favoritesOnly = false,
+  title = 'Lobby de juegos',
+  eyebrow = 'Colección premium'
+}: LobbyPageProps) {
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [games, setGames] = useState<CatalogGame[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState<'all' | 'slots' | 'instant'>('all');
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [category, setCategory] = useState(initialCategory);
+  const [favoritesFilter, setFavoritesFilter] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
   const userId = user?.id;
+  const showFavorites = favoritesOnly || favoritesFilter;
+
+  useEffect(() => {
+    if (favoritesOnly && !authLoading && !user) {
+      navigate('/auth', { state: { from: location.pathname }, replace: true });
+    }
+  }, [favoritesOnly, authLoading, user, navigate, location.pathname]);
 
   useEffect(() => {
     let active = true;
@@ -44,13 +64,15 @@ export function LobbyPage() {
   const filtered = useMemo(() => games.filter((game) => {
     const matchesSearch = `${game.name} ${game.description}`.toLowerCase().includes(search.toLowerCase());
     const matchesCategory = category === 'all' || game.category === category;
-    const matchesFavorites = !favoritesOnly || favorites.includes(game.id);
+    const matchesFavorites = !showFavorites || favorites.includes(game.id);
     return matchesSearch && matchesCategory && matchesFavorites;
-  }), [games, search, category, favoritesOnly, favorites]);
+  }), [games, search, category, showFavorites, favorites]);
+
+  const requireAuth = () => navigate('/auth', { state: { from: location.pathname } });
 
   const toggleFavorite = async (game: CatalogGame) => {
     if (!user) {
-      navigate('/auth');
+      requireAuth();
       return;
     }
     try {
@@ -68,18 +90,18 @@ export function LobbyPage() {
 
   const toggleFavoritesOnly = () => {
     if (!user) {
-      navigate('/auth');
+      requireAuth();
       return;
     }
-    setFavoritesOnly((current) => !current);
+    setFavoritesFilter((current) => !current);
   };
 
   return (
     <div className="pc-page">
       <div className="pc-section-heading">
         <div>
-          <span className="pc-eyebrow">Colección premium</span>
-          <h1>Lobby de juegos</h1>
+          <span className="pc-eyebrow">{eyebrow}</span>
+          <h1>{title}</h1>
         </div>
         <input
           className="pc-search"
@@ -96,9 +118,11 @@ export function LobbyPage() {
             {item === 'all' ? 'Todos' : item === 'slots' ? 'Tragamonedas' : 'Instantáneos'}
           </button>
         ))}
-        <button type="button" className={favoritesOnly ? 'active' : ''} aria-pressed={favoritesOnly} onClick={toggleFavoritesOnly}>
-          ★ Favoritos
-        </button>
+        {!favoritesOnly ? (
+          <button type="button" className={favoritesFilter ? 'active' : ''} aria-pressed={favoritesFilter} onClick={toggleFavoritesOnly}>
+            ★ Favoritos
+          </button>
+        ) : null}
       </div>
       {loading ? <div className="pc-state"><Spinner label="Cargando catálogo" /><p>Cargando catálogo...</p></div> : null}
       {error ? (
@@ -114,7 +138,7 @@ export function LobbyPage() {
         </div>
       ) : null}
       {!loading && !error && filtered.length === 0 ? (
-        <p className="pc-empty">{favoritesOnly ? 'No tienes favoritos que coincidan con los filtros.' : 'No hay juegos que coincidan con la búsqueda.'}</p>
+        <p className="pc-empty">{showFavorites ? 'No tienes favoritos que coincidan con los filtros.' : 'No hay juegos que coincidan con la búsqueda.'}</p>
       ) : null}
     </div>
   );

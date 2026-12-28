@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button, Card, Spinner, TextInput } from '@premium/design-system';
 import { getErrorMessage } from '@premium/player-experience';
 import { useAuth } from '../auth';
@@ -9,6 +9,7 @@ export function AuthPage() {
   const mode = searchParams.get('mode') === 'register' ? 'register' : 'login';
   const { login, register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -24,7 +25,8 @@ export function AuthPage() {
       } else {
         await login(email, password);
       }
-      navigate('/profile');
+      const from = (location.state as { from?: string } | null)?.from;
+      navigate(from ?? '/profile');
     } catch (reason: unknown) {
       setError(getErrorMessage(reason));
     } finally {

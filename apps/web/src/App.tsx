@@ -14,7 +14,9 @@ export function App() {
       <main>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/lobby" element={<LobbyPage />} />
+          <Route path="/lobby" element={<LobbyPage key="lobby" />} />
+          <Route path="/favoritos" element={<LobbyPage key="favorites" favoritesOnly title="Mis favoritos" eyebrow="Tu selección premium" />} />
+          <Route path="/categorias/slots" element={<LobbyPage key="slots" initialCategory="slots" title="Tragamonedas" eyebrow="Categoría premium" />} />
           <Route path="/games/:gameId" element={<GamePage />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/profile" element={<ProfilePage />} />
